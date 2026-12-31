@@ -1,295 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const STORAGE_KEY = "veneer_consumption_entries";
-
-const VENEER_MASTER = [
-  {
-    code: "VNR000015",
-    name: "Am Walnut Edgebanding 16x1",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000019",
-    name: "Am Walnut Qtr Cut Veneer 4mm Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000014",
-    name: "Am Walnut Crown Veneer 4mm Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000026",
-    name: "Am White OAK Qtr Veneer 4mmx10'x4' Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000244",
-    name: "Osl Teak Veneer AAA Grade 4mx10'x4'",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000271",
-    name: "OST Ply 1mmx8'x4' Century",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000023",
-    name: "Am White OAK Crown Veneer 4mm Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000275",
-    name: "OST Ply 4mmx8'x4' Century",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000235",
-    name: "Osl Teak Q/c 4mmx10'x4' Veneer C2C",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000025",
-    name: "Am White OAK Qtr Veneer 4mm Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000227",
-    name: "Osl Face Veneer 4mmx 10'x4' 5432",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000049",
-    name: "Backer Veneer VC 300 White C2C",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000024",
-    name: "Am White OAK Qtr Veneer 4mm Century",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000129",
-    name: "European White OAK Edgebanding 16x1",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000276",
-    name: "OST Ply 4mmx8'x4' Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000274",
-    name: "OST Ply 4mmx10'x4' Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000314",
-    name: "Raw Veneer EUF 412",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000322",
-    name: "Raw Veneer Type 512",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000325",
-    name: "Raw Veneer Type 515",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000319",
-    name: "Raw Veneer Type 508",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000318",
-    name: "Raw Veneer Type 507",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000317",
-    name: "Raw Veneer Type 506",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000323",
-    name: "Raw Veneer Type 513",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000320",
-    name: "Raw Veneer Type 510",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000324",
-    name: "Raw Veneer Type 514",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000321",
-    name: "Raw Veneer Type 511",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000315",
-    name: "Raw Veneer FR 315",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000313",
-    name: "Raw Veneer BL 122",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000310",
-    name: "Raw Veneer BL 111",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000311",
-    name: "Raw Veneer BL 116",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000312",
-    name: "Raw Veneer BL 117",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000359",
-    name: "Sycamore Qtr Raw Veneer",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000407",
-    name: "Winwood Raw Veneer",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000343",
-    name: "Scarlet Wood Raw Veneer",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000031",
-    name: "Anigre Qtr Raw Veneer",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000021",
-    name: "Am Walnut Qtr Veneer 4mm 10'x4' Green",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000018",
-    name: "Am Walnut Qtr Cut Veneer 4mm Century",
-    group: "Veneer",
-    unit: "Pcs",
-  },
-  {
-    code: "VNR000132",
-    name: "European White OAK Edgebanding 30x1",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000117",
-    name: "Edgebanding PVC Tape 30x2",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000363",
-    name: "Teak Edgebanding 22x1",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000365",
-    name: "Teak Edgebanding Tape 30x1",
-    group: "Veneer",
-    unit: "Mtr",
-  },
-  {
-    code: "VNR000309",
-    name: "Raw Veneer Alpi 13.19- 2.50x.68 6pcs",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-  {
-    code: "VNR000345",
-    name: "Silkwood_Raw Veneer Decorative",
-    group: "Veneer",
-    unit: "SqMtr",
-  },
-];
+const STOCK_API_URL = "/api/stock";
+const CONSUMPTIONS_API_URL = "/api/consumptions";
+const MACHINE_ITEMS_API_URL = "/api/machines/items";
 
 function getToday() {
   const today = new Date();
 
-  return `${today.getFullYear()}-${String(
-    today.getMonth() + 1
-  ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-}
-
-function getSavedEntries() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (!saved) return [];
-
-    const parsed = JSON.parse(saved);
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error("Unable to read veneer data:", error);
-    return [];
-  }
-}
-
-function saveEntries(entries) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-
-  window.dispatchEvent(new Event("veneerConsumptionUpdated"));
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
+    2,
+    "0"
+  )}-${String(today.getDate()).padStart(2, "0")}`;
 }
 
 function createId() {
@@ -300,49 +21,313 @@ function createId() {
   return `${Date.now()}-${Math.random()}`;
 }
 
+function formatStock(value) {
+  const num = Number(value ?? 0);
+  if (Number.isNaN(num)) return 0;
+  return Number(num.toFixed(3));
+}
+
 export default function Veneer() {
   const [date, setDate] = useState(getToday());
+
   const [orderNo, setOrderNo] = useState("");
   const [itemNo, setItemNo] = useState("");
   const [itemName, setItemName] = useState("");
   const [employeeName, setEmployeeName] = useState("");
 
+  // Lookup records from Consumptions + Machine Shop
+  const [lookupRecords, setLookupRecords] = useState([]);
+  const [showOrderDropdown, setShowOrderDropdown] = useState(false);
+  const [showItemDropdown, setShowItemDropdown] = useState(false);
+
   const [selectedVeneerCode, setSelectedVeneerCode] = useState("");
+  const [materialSearch, setMaterialSearch] = useState("");
+  const [showMaterialResults, setShowMaterialResults] = useState(false);
+
   const [quantity, setQuantity] = useState("");
 
+  const [materials, setMaterials] = useState([]);
+  const [loadingMaterials, setLoadingMaterials] = useState(true);
+
   const [addedVeneers, setAddedVeneers] = useState([]);
-  const [savedEntries, setSavedEntries] = useState(() =>
-    getSavedEntries()
-  );
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setSavedEntries(getSavedEntries());
+  const [saving, setSaving] = useState(false);
+
+  const orderDropdownRef = useRef(null);
+  const itemDropdownRef = useRef(null);
+  const dropdownContainerRef = useRef(null);
+
+  /*
+  |--------------------------------------------------------------------------
+  | LOAD MATERIALS WITH LIVE STOCK
+  |--------------------------------------------------------------------------
+  */
+
+  async function loadMaterialsWithStock() {
+    try {
+      setLoadingMaterials(true);
+      setError("");
+
+      const response = await fetch(STOCK_API_URL);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || "Stock API returned success=false.");
+      }
+
+      if (!Array.isArray(data.stock)) {
+        throw new Error("Stock API did not return a stock array.");
+      }
+
+      const formattedMaterials = data.stock.map((item) => ({
+        id: item.materialId,
+        item_code: item.code,
+        item_details: item.name,
+        items_group: item.group,
+        unit: item.unit,
+        currentStock: Number(item.currentStock ?? 0),
+      }));
+
+      setMaterials(formattedMaterials);
+    } catch (fetchError) {
+      console.error("Failed to load materials & stock:", fetchError);
+
+      setError(`Unable to load materials: ${fetchError.message}`);
+      setMaterials([]);
+    } finally {
+      setLoadingMaterials(false);
+    }
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | LOAD PREVIOUS CONSUMPTIONS & MACHINE SHOP ITEMS FOR AUTOCOMPLETE
+  |--------------------------------------------------------------------------
+  */
+
+  const loadLookupRecords = useCallback(async () => {
+    try {
+      const [consRes, machRes] = await Promise.allSettled([
+        fetch(CONSUMPTIONS_API_URL),
+        fetch(MACHINE_ITEMS_API_URL),
+      ]);
+
+      const mergedMap = new Map();
+
+      function upsertRecord({ orderNumber, itemNumber, itemNameVal, employeeVal, source }) {
+        const cleanOrd = String(orderNumber || "").trim();
+        const cleanItm = String(itemNumber || "").trim();
+        if (!cleanOrd || !cleanItm) return;
+
+        const key = `${cleanOrd.toLowerCase()}::${cleanItm.toLowerCase()}`;
+        const existing = mergedMap.get(key);
+
+        if (!existing) {
+          mergedMap.set(key, {
+            key,
+            orderNo: cleanOrd,
+            itemNo: cleanItm,
+            itemName: String(itemNameVal || "").trim(),
+            employeeName: String(employeeVal || "").trim(),
+            sources: [source],
+          });
+        } else {
+          if (!existing.itemName && itemNameVal) {
+            existing.itemName = String(itemNameVal).trim();
+          }
+          if (!existing.employeeName && employeeVal) {
+            existing.employeeName = String(employeeVal).trim();
+          }
+          if (!existing.sources.includes(source)) {
+            existing.sources.push(source);
+          }
+        }
+      }
+
+      // 1. Parse Veneer Consumption entries (supports both snake_case and camelCase keys)
+      if (consRes.status === "fulfilled" && consRes.value.ok) {
+        const consData = await consRes.value.json();
+        const consList = Array.isArray(consData)
+          ? consData
+          : consData.consumptions || consData.rows || consData.data || [];
+
+        for (const row of consList) {
+          upsertRecord({
+            orderNumber: row.order_no ?? row.order_number ?? row.orderNo,
+            itemNumber: row.item_no ?? row.item_number ?? row.itemNo,
+            itemNameVal: row.item_name ?? row.itemName,
+            employeeVal: row.employee_name ?? row.employeeName ?? row.carpenter_name,
+            source: "Consumption",
+          });
+        }
+      }
+
+      // 2. Parse Machine Shop logged items
+      if (machRes.status === "fulfilled" && machRes.value.ok) {
+        const machData = await machRes.value.json();
+        const machList = Array.isArray(machData) ? machData : machData.items || [];
+
+        for (const item of machList) {
+          upsertRecord({
+            orderNumber: item.order_number ?? item.orderNo,
+            itemNumber: item.item_number ?? item.itemNo,
+            itemNameVal: item.item_name ?? item.itemName,
+            employeeVal: item.carpenter_name ?? item.employee_name,
+            source: "Machine Shop",
+          });
+        }
+      }
+
+      setLookupRecords(Array.from(mergedMap.values()));
+    } catch (err) {
+      console.error("Failed to load order/item lookup suggestions:", err);
+    }
   }, []);
 
-  const selectedVeneer = VENEER_MASTER.find(
-    (veneer) => veneer.code === selectedVeneerCode
+  useEffect(() => {
+    loadMaterialsWithStock();
+    loadLookupRecords();
+  }, [loadLookupRecords]);
+
+  /*
+  |--------------------------------------------------------------------------
+  | CLOSE DROPDOWNS ON OUTSIDE CLICK
+  |--------------------------------------------------------------------------
+  */
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(event.target)
+      ) {
+        setShowMaterialResults(false);
+      }
+      if (
+        orderDropdownRef.current &&
+        !orderDropdownRef.current.contains(event.target)
+      ) {
+        setShowOrderDropdown(false);
+      }
+      if (
+        itemDropdownRef.current &&
+        !itemDropdownRef.current.contains(event.target)
+      ) {
+        setShowItemDropdown(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  /*
+  |--------------------------------------------------------------------------
+  | ORDER & ITEM NUMBER SUGGESTIONS
+  |--------------------------------------------------------------------------
+  */
+
+  const orderSuggestions = useMemo(() => {
+    const q = orderNo.trim().toLowerCase();
+    const seen = new Map();
+
+    for (const rec of lookupRecords) {
+      if (!q || rec.orderNo.toLowerCase().includes(q)) {
+        if (!seen.has(rec.orderNo.toLowerCase())) {
+          seen.set(rec.orderNo.toLowerCase(), rec.orderNo);
+        }
+      }
+    }
+
+    return Array.from(seen.values());
+  }, [lookupRecords, orderNo]);
+
+  const itemSuggestions = useMemo(() => {
+    const cleanOrd = orderNo.trim().toLowerCase();
+    if (!cleanOrd) return [];
+
+    const cleanItm = itemNo.trim().toLowerCase();
+
+    return lookupRecords.filter((rec) => {
+      if (rec.orderNo.toLowerCase() !== cleanOrd) return false;
+      if (!cleanItm) return true;
+      return (
+        rec.itemNo.toLowerCase().includes(cleanItm) ||
+        rec.itemName.toLowerCase().includes(cleanItm)
+      );
+    });
+  }, [lookupRecords, orderNo, itemNo]);
+
+  function handleSelectItemSuggestion(suggestion) {
+    setItemNo(suggestion.itemNo);
+    if (suggestion.itemName) {
+      setItemName(suggestion.itemName);
+    }
+    if (suggestion.employeeName) {
+      setEmployeeName(suggestion.employeeName);
+    }
+    setShowItemDropdown(false);
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | SELECTED MATERIAL & FILTERING
+  |--------------------------------------------------------------------------
+  */
+
+  const selectedMaterial = materials.find(
+    (material) => String(material.id) === String(selectedVeneerCode)
   );
+
+  const filteredMaterials = materials.filter((material) => {
+    const search = materialSearch.toLowerCase().trim();
+
+    if (!search) return true;
+
+    return (
+      material.item_code.toLowerCase().includes(search) ||
+      material.item_details.toLowerCase().includes(search)
+    );
+  });
+
+  function handleClearMaterialSearch() {
+    setMaterialSearch("");
+    setSelectedVeneerCode("");
+    setShowMaterialResults(false);
+  }
+
+  /*
+  |--------------------------------------------------------------------------
+  | ADD VENEER TO CURRENT CONSUMPTION
+  |--------------------------------------------------------------------------
+  */
 
   function handleAddVeneer() {
     setError("");
     setMessage("");
 
     if (!selectedVeneerCode) {
-      setError("Please select a veneer.");
+      setError("Please select a material.");
       return;
     }
 
     const numericQuantity = Number(quantity);
 
-    if (
-      !quantity ||
-      Number.isNaN(numericQuantity) ||
-      numericQuantity <= 0
-    ) {
+    if (!quantity || Number.isNaN(numericQuantity) || numericQuantity <= 0) {
       setError("Please enter a quantity greater than 0.");
+      return;
+    }
+
+    if (!selectedMaterial) {
+      setError("Selected material was not found.");
       return;
     }
 
@@ -350,25 +335,38 @@ export default function Veneer() {
       ...current,
       {
         id: createId(),
-        code: selectedVeneer.code,
-        name: selectedVeneer.name,
-        group: selectedVeneer.group,
-        unit: selectedVeneer.unit,
+        materialId: selectedMaterial.id,
+        code: selectedMaterial.item_code,
+        name: selectedMaterial.item_details,
+        group: selectedMaterial.items_group,
+        unit: selectedMaterial.unit,
         quantity: numericQuantity,
       },
     ]);
 
     setSelectedVeneerCode("");
+    setMaterialSearch("");
+    setShowMaterialResults(false);
     setQuantity("");
   }
 
+  /*
+  |--------------------------------------------------------------------------
+  | DELETE VENEER
+  |--------------------------------------------------------------------------
+  */
+
   function handleDeleteVeneer(id) {
-    setAddedVeneers((current) =>
-      current.filter((veneer) => veneer.id !== id)
-    );
+    setAddedVeneers((current) => current.filter((veneer) => veneer.id !== id));
   }
 
-  function handleSave() {
+  /*
+  |--------------------------------------------------------------------------
+  | SAVE CONSUMPTION TO POSTGRESQL
+  |--------------------------------------------------------------------------
+  */
+
+  async function handleSave() {
     setError("");
     setMessage("");
 
@@ -403,60 +401,103 @@ export default function Veneer() {
     }
 
     if (addedVeneers.length === 0) {
-      setError("Please add at least one veneer.");
+      setError("Please add at least one material.");
       return;
     }
 
-    const existingEntries = getSavedEntries();
-
-    const duplicateExists = existingEntries.some(
-      (entry) =>
-        String(entry.orderNo).trim().toLowerCase() ===
-          cleanOrderNo.toLowerCase() &&
-        String(entry.itemNo).trim().toLowerCase() ===
-          cleanItemNo.toLowerCase()
-    );
-
-    if (duplicateExists) {
-      setError(
-        `Order No. ${cleanOrderNo} + Item No. ${cleanItemNo} already exists.`
-      );
-      return;
-    }
-
-    const newEntry = {
-      id: createId(),
-      serialNo: existingEntries.length + 1,
+    const payload = {
       date,
       orderNo: cleanOrderNo,
       itemNo: cleanItemNo,
       itemName: cleanItemName,
       employeeName: cleanEmployeeName,
       veneers: addedVeneers.map((veneer) => ({
-        code: veneer.code,
-        name: veneer.name,
-        group: veneer.group,
-        unit: veneer.unit,
+        materialId: veneer.materialId,
         quantity: veneer.quantity,
       })),
     };
 
-    const updatedEntries = [...existingEntries, newEntry];
+    try {
+      setSaving(true);
 
-    saveEntries(updatedEntries);
-    setSavedEntries(updatedEntries);
+      const response = await fetch(CONSUMPTIONS_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    setDate(getToday());
-    setOrderNo("");
-    setItemNo("");
-    setItemName("");
-    setEmployeeName("");
-    setSelectedVeneerCode("");
-    setQuantity("");
-    setAddedVeneers([]);
+      const data = await response.json();
 
-    setMessage("Veneer consumption saved successfully.");
+      if (!response.ok || !data.success) {
+        if (response.status === 409 && data.duplicate) {
+          const confirmSubmit = window.confirm(
+            `${data.message}\n\nDo you want to submit it again?`
+          );
+
+          if (!confirmSubmit) {
+            return;
+          }
+
+          const retryPayload = {
+            ...payload,
+            forceDuplicate: true,
+          };
+
+          const retryResponse = await fetch(CONSUMPTIONS_API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(retryPayload),
+          });
+
+          const retryData = await retryResponse.json();
+
+          if (!retryResponse.ok || !retryData.success) {
+            throw new Error(
+              retryData.message ||
+                `Failed to save consumption. HTTP ${retryResponse.status}`
+            );
+          }
+        } else {
+          throw new Error(
+            data.message || `Failed to save consumption. HTTP ${response.status}`
+          );
+        }
+      }
+
+      setMessage("Material consumption saved successfully.");
+
+      window.dispatchEvent(new Event("MaterialConsumptionUpdated"));
+
+      await Promise.all([loadMaterialsWithStock(), loadLookupRecords()]);
+
+      setDate(getToday());
+      setOrderNo("");
+      setItemNo("");
+      setItemName("");
+      setEmployeeName("");
+      setSelectedVeneerCode("");
+      setMaterialSearch("");
+      setShowMaterialResults(false);
+      setQuantity("");
+      setAddedVeneers([]);
+    } catch (saveError) {
+      console.error("Failed to save consumption:", saveError);
+
+      setError(saveError.message || "Failed to save consumption.");
+    } finally {
+      setSaving(false);
+    }
   }
+
+  /*
+  |--------------------------------------------------------------------------
+  | TAILWIND CLASSES
+  |--------------------------------------------------------------------------
+  */
 
   const inputClass =
     "mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
@@ -464,9 +505,14 @@ export default function Veneer() {
   const labelClass =
     "text-xs font-semibold uppercase tracking-wide text-slate-600";
 
+  /*
+  |--------------------------------------------------------------------------
+  | UI
+  |--------------------------------------------------------------------------
+  */
+
   return (
     <div className="space-y-6">
-
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -475,22 +521,18 @@ export default function Veneer() {
           </p>
 
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Veneer Consumption
+            Material Consumption
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Record veneer usage against an order and item.
+            Record Material usage against an order and item.
           </p>
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-sm">
-          <p className="text-xs text-slate-500">
-            Next S.No.
-          </p>
+          <p className="text-xs text-slate-500">Storage</p>
 
-          <p className="text-lg font-semibold text-slate-900">
-            {savedEntries.length + 1}
-          </p>
+          <p className="text-sm font-semibold text-emerald-600">PostgreSQL</p>
         </div>
       </div>
 
@@ -502,12 +544,13 @@ export default function Veneer() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
-            Enter the basic information for this consumption entry.
+            Enter the basic information for this consumption entry. Selecting a
+            previous Item No. auto-fills Item Name and Employee Name (editable).
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3">
-
+          {/* DATE */}
           <div>
             <label className={labelClass}>Date</label>
 
@@ -519,30 +562,169 @@ export default function Veneer() {
             />
           </div>
 
-          <div>
+          {/* ORDER NO (WITH OPTIONAL SUGGESTIONS) */}
+          <div ref={orderDropdownRef} className="relative">
             <label className={labelClass}>Order No.</label>
 
-            <input
-              type="text"
-              value={orderNo}
-              onChange={(event) => setOrderNo(event.target.value)}
-              placeholder="Enter order number"
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                type="text"
+                value={orderNo}
+                onChange={(event) => {
+                  setOrderNo(event.target.value);
+                  setShowOrderDropdown(true);
+                }}
+                onFocus={() => setShowOrderDropdown(true)}
+                placeholder="Enter order number"
+                className={`${inputClass} pr-8`}
+              />
+
+              {orderNo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderNo("");
+                    setShowOrderDropdown(true);
+                  }}
+                  title="Clear order number"
+                  className="absolute right-2.5 top-1/2 mt-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {showOrderDropdown && orderSuggestions.length > 0 && (
+              <div className="absolute z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div className="border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold uppercase text-slate-400">
+                  Existing Orders
+                </div>
+                {orderSuggestions.map((ord) => (
+                  <button
+                    key={ord}
+                    type="button"
+                    onClick={() => {
+                      setOrderNo(ord);
+                      setShowOrderDropdown(false);
+                      setShowItemDropdown(true);
+                    }}
+                    className="block w-full px-3 py-2 text-left font-mono text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                  >
+                    #{ord}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div>
-            <label className={labelClass}>Item No.</label>
+          {/* ITEM NO (SUGGESTIONS FROM CONSUMPTION + MACHINE SHOP) */}
+          <div ref={itemDropdownRef} className="relative">
+            <div className="flex items-center justify-between">
+              <label className={labelClass}>Item No.</label>
+              {orderNo.trim() && itemSuggestions.length > 0 && (
+                <span className="text-[11px] font-medium text-indigo-600">
+                  {itemSuggestions.length} match
+                  {itemSuggestions.length > 1 ? "es" : ""}
+                </span>
+              )}
+            </div>
 
-            <input
-              type="text"
-              value={itemNo}
-              onChange={(event) => setItemNo(event.target.value)}
-              placeholder="Enter item number"
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                type="text"
+                value={itemNo}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setItemNo(val);
+                  setShowItemDropdown(true);
+
+                  // Auto-fill if user manually types an exact match while fields are empty
+                  const exactMatch = lookupRecords.find(
+                    (rec) =>
+                      rec.orderNo.toLowerCase() ===
+                        orderNo.trim().toLowerCase() &&
+                      rec.itemNo.toLowerCase() === val.trim().toLowerCase()
+                  );
+                  if (exactMatch) {
+                    if (!itemName.trim() && exactMatch.itemName) {
+                      setItemName(exactMatch.itemName);
+                    }
+                    if (!employeeName.trim() && exactMatch.employeeName) {
+                      setEmployeeName(exactMatch.employeeName);
+                    }
+                  }
+                }}
+                onFocus={() => setShowItemDropdown(true)}
+                placeholder="Enter or pick item number"
+                className={`${inputClass} pr-8`}
+              />
+
+              {itemNo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setItemNo("");
+                    setShowItemDropdown(true);
+                  }}
+                  title="Clear item number"
+                  className="absolute right-2.5 top-1/2 mt-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {showItemDropdown && orderNo.trim() && itemSuggestions.length > 0 && (
+              <div className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div className="border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold uppercase text-slate-400">
+                  Items in Order #{orderNo.trim()} (Click to Autofill)
+                </div>
+
+                {itemSuggestions.map((sug) => (
+                  <button
+                    key={sug.key}
+                    type="button"
+                    onClick={() => handleSelectItemSuggestion(sug)}
+                    className="block w-full border-b border-slate-100 px-3 py-2.5 text-left text-xs last:border-b-0 hover:bg-slate-100"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-slate-900">
+                        Item {sug.itemNo}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {sug.sources.map((src) => (
+                          <span
+                            key={src}
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              src === "Machine Shop"
+                                ? "bg-indigo-50 text-indigo-700"
+                                : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {src}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {sug.itemName && (
+                      <p className="mt-0.5 font-medium text-slate-700">
+                        {sug.itemName}
+                      </p>
+                    )}
+
+                    {sug.employeeName && (
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        Employee / Carpenter: <strong>{sug.employeeName}</strong>
+                      </p>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* ITEM NAME */}
           <div>
             <label className={labelClass}>Item Name</label>
 
@@ -555,15 +737,14 @@ export default function Veneer() {
             />
           </div>
 
+          {/* EMPLOYEE NAME */}
           <div>
             <label className={labelClass}>Employee Name</label>
 
             <input
               type="text"
               value={employeeName}
-              onChange={(event) =>
-                setEmployeeName(event.target.value)
-              }
+              onChange={(event) => setEmployeeName(event.target.value)}
               placeholder="Enter employee name"
               className={inputClass}
             />
@@ -571,17 +752,17 @@ export default function Veneer() {
         </div>
       </section>
 
-      {/* ADD VENEER */}
+      {/* ADD MATERIAL */}
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
-                Add Veneer
+                Add Material
               </h3>
 
               <p className="mt-1 text-xs text-slate-500">
-                Select a veneer and enter the consumed quantity.
+                Select a Material and enter the consumed quantity.
               </p>
             </div>
 
@@ -592,38 +773,112 @@ export default function Veneer() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[1fr_180px_auto] lg:items-end">
+          {/* MATERIAL */}
+          <div ref={dropdownContainerRef}>
+            <div className="flex items-center justify-between">
+              <label className={labelClass}>Material</label>
 
-          <div>
-            <label className={labelClass}>
-              Veneer
-            </label>
-
-            <select
-              value={selectedVeneerCode}
-              onChange={(event) =>
-                setSelectedVeneerCode(event.target.value)
-              }
-              className={inputClass}
-            >
-              <option value="">
-                Select veneer
-              </option>
-
-              {VENEER_MASTER.map((veneer) => (
-                <option
-                  key={veneer.code}
-                  value={veneer.code}
+              {selectedMaterial && (
+                <span
+                  className={`text-xs font-semibold ${
+                    selectedMaterial.currentStock > 0
+                      ? "text-emerald-600"
+                      : "text-red-600"
+                  }`}
                 >
-                  {veneer.code} - {veneer.name}
-                </option>
-              ))}
-            </select>
+                  In Stock: {formatStock(selectedMaterial.currentStock)}{" "}
+                  {selectedMaterial.unit}
+                </span>
+              )}
+            </div>
+
+            <div className="relative">
+              <input
+                type="text"
+                value={materialSearch}
+                onChange={(event) => {
+                  setMaterialSearch(event.target.value);
+                  setShowMaterialResults(true);
+                  setSelectedVeneerCode("");
+                }}
+                onFocus={() => setShowMaterialResults(true)}
+                placeholder={
+                  loadingMaterials
+                    ? "Loading materials..."
+                    : "Search Wood by code or name..."
+                }
+                disabled={loadingMaterials}
+                className={`${inputClass} pr-10 disabled:cursor-not-allowed disabled:bg-slate-100`}
+              />
+
+              {/* CROSS (CLEAR) BUTTON */}
+              {(materialSearch || showMaterialResults) && !loadingMaterials && (
+                <button
+                  type="button"
+                  onClick={handleClearMaterialSearch}
+                  title="Clear and close dropdown"
+                  aria-label="Clear material search"
+                  className="absolute right-2.5 top-1/2 mt-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              )}
+
+              {showMaterialResults && !loadingMaterials && (
+                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                  {filteredMaterials.length === 0 ? (
+                    <div className="px-3 py-3 text-sm text-slate-500">
+                      No matching Wood found.
+                    </div>
+                  ) : (
+                    filteredMaterials.map((material) => {
+                      const hasStock = material.currentStock > 0;
+
+                      return (
+                        <button
+                          key={material.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVeneerCode(String(material.id));
+                            setMaterialSearch(
+                              `${material.item_code} - ${material.item_details}`
+                            );
+                            setShowMaterialResults(false);
+                          }}
+                          className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-2.5 text-left text-sm last:border-b-0 hover:bg-slate-100"
+                        >
+                          <div className="truncate">
+                            <span className="font-medium text-slate-900">
+                              {material.item_code}
+                            </span>
+
+                            <span className="text-slate-600">
+                              {" - "}
+                              {material.item_details}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              hasStock
+                                ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                                : "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20"
+                            }`}
+                          >
+                            {formatStock(material.currentStock)} {material.unit}
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
+          {/* QUANTITY */}
           <div>
-            <label className={labelClass}>
-              Quantity
-            </label>
+            <label className={labelClass}>Quantity</label>
 
             <div className="relative">
               <input
@@ -631,27 +886,27 @@ export default function Veneer() {
                 min="0"
                 step="0.01"
                 value={quantity}
-                onChange={(event) =>
-                  setQuantity(event.target.value)
-                }
+                onChange={(event) => setQuantity(event.target.value)}
                 placeholder="0.00"
                 className={`${inputClass} pr-16`}
               />
 
-              {selectedVeneer && (
+              {selectedMaterial && (
                 <span className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 text-xs font-medium text-slate-400">
-                  {selectedVeneer.unit}
+                  {selectedMaterial.unit}
                 </span>
               )}
             </div>
           </div>
 
+          {/* ADD BUTTON */}
           <button
             type="button"
             onClick={handleAddVeneer}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+            disabled={loadingMaterials || saving}
+            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            + Add Veneer
+            + Add
           </button>
         </div>
       </section>
@@ -659,10 +914,9 @@ export default function Veneer() {
       {/* ADDED VENEERS */}
       {addedVeneers.length > 0 && (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
           <div className="border-b border-slate-200 px-5 py-4">
             <h3 className="text-sm font-semibold text-slate-900">
-              Veneers Added
+              Materials Added
             </h3>
           </div>
 
@@ -670,38 +924,18 @@ export default function Veneer() {
             <table className="min-w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">
-                    S.No.
-                  </th>
-
-                  <th className="px-5 py-3 font-semibold">
-                    Veneer Code
-                  </th>
-
-                  <th className="px-5 py-3 font-semibold">
-                    Veneer Name
-                  </th>
-
-                  <th className="px-5 py-3 font-semibold">
-                    Quantity
-                  </th>
-
-                  <th className="px-5 py-3 font-semibold">
-                    Unit
-                  </th>
-
-                  <th className="px-5 py-3 text-right font-semibold">
-                    Action
-                  </th>
+                  <th className="px-5 py-3 font-semibold">S.No.</th>
+                  <th className="px-5 py-3 font-semibold">Material Code</th>
+                  <th className="px-5 py-3 font-semibold">Material Name</th>
+                  <th className="px-5 py-3 font-semibold">Quantity</th>
+                  <th className="px-5 py-3 font-semibold">Unit</th>
+                  <th className="px-5 py-3 text-right font-semibold">Action</th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-slate-100">
                 {addedVeneers.map((veneer, index) => (
-                  <tr
-                    key={veneer.id}
-                    className="transition hover:bg-slate-50"
-                  >
+                  <tr key={veneer.id} className="transition hover:bg-slate-50">
                     <td className="px-5 py-4 font-medium text-slate-500">
                       {index + 1}
                     </td>
@@ -720,17 +954,14 @@ export default function Veneer() {
                       {veneer.quantity}
                     </td>
 
-                    <td className="px-5 py-4 text-slate-500">
-                      {veneer.unit}
-                    </td>
+                    <td className="px-5 py-4 text-slate-500">{veneer.unit}</td>
 
                     <td className="px-5 py-4 text-right">
                       <button
                         type="button"
-                        onClick={() =>
-                          handleDeleteVeneer(veneer.id)
-                        }
-                        className="text-sm font-medium text-red-600 transition hover:text-red-700 hover:underline"
+                        onClick={() => handleDeleteVeneer(veneer.id)}
+                        disabled={saving}
+                        className="text-sm font-medium text-red-600 transition hover:text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Delete
                       </button>
@@ -743,13 +974,14 @@ export default function Veneer() {
         </section>
       )}
 
-      {/* MESSAGES */}
+      {/* ERROR */}
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
+      {/* SUCCESS */}
       {message && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           {message}
@@ -761,9 +993,10 @@ export default function Veneer() {
         <button
           type="button"
           onClick={handleSave}
-          className="rounded-lg bg-slate-900 px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+          disabled={saving || loadingMaterials}
+          className="rounded-lg bg-slate-900 px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Save Consumption
+          {saving ? "Saving..." : "Save Consumption"}
         </button>
       </div>
     </div>
